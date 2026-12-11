@@ -1,23 +1,38 @@
 {
-  "measurement": {
-    "schema_version": 1,
-    "op_count": 2000,
-    "fold_count": 2000,
-    "payload_bytes": 1024,
-    "samples": 7,
-    "public_op_ns": 293276.58,
-    "encrypted_op_ns": 294497.109,
-    "public_fold_ns": 278441.9905,
-    "encrypted_fold_ns": 317845.6505,
-    "op_delta_pct": 0.4161699512453376,
-    "fold_delta_pct": 14.151479067234995
-  },
-  "limits": {
-    "public_op_ns": 366595.72500000003,
-    "encrypted_op_ns": 368121.38625,
-    "public_fold_ns": 348052.48812500003,
-    "encrypted_fold_ns": 397307.063125,
-    "op_delta_pct": 10.416169951245337,
-    "fold_delta_pct": 24.151479067234995
-  }
+  "entries": [
+    {
+      "measurement": {
+        "schema_version": 2,
+        "host_class": {
+          "arch": "x86_64",
+          "cpu_model": "Intel(R) Xeon(R) CPU E5-2670 0 @ 2.60GHz",
+          "isa": {
+            "aes": true,
+            "pclmulqdq": true,
+            "avx2": false,
+            "sha_ni": false,
+            "avx512f": false
+          }
+        },
+        "op_count": 2000,
+        "fold_count": 2000,
+        "payload_bytes": 1024,
+        "samples": 7,
+        "public_op_ns": 611009.2905,
+        "encrypted_op_ns": 669625.919,
+        "public_fold_ns": 626441.5999999999,
+        "encrypted_fold_ns": 680857.378,
+        "op_delta_pct": 9.593410347661479,
+        "fold_delta_pct": 8.686488572917273
+      },
+      "limits": {
+        "public_op_ns": 763761.613125,
+        "encrypted_op_ns": 837032.3987499999,
+        "public_fold_ns": 783051.9999999998,
+        "encrypted_fold_ns": 851071.7225,
+        "op_delta_pct": 19.59341034766148,
+        "fold_delta_pct": 18.686488572917273
+      }
+    }
+  ]
 }

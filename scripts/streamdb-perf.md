@@ -40,26 +40,55 @@ Setup/key derivation and the initial expected-ID oracle are outside timing.
 Correctness assertions remain inside timing. Comparisons require identical
 workload metadata; changing workload semantics requires a new schema/baseline.
 
+## Host Class
+
+Absolute latencies depend on the CPU, so each report (schema_version 2) carries
+`host_class`: `arch` (Rust `std::env::consts::ARCH`), `cpu_model` (first
+`model name` in `/proc/cpuinfo`, whitespace-normalized) and `isa` booleans for
+`aes`, `pclmulqdq`, `avx2`, `sha_ni` and `avx512f` (runtime-detected on x86; all
+false elsewhere). Those extensions select the AEAD/GHASH/SHA code paths whose
+speed the timings measure. A host without a readable `model name` produces no
+report (the bench panics) rather than an invented identity.
+
 ## Baseline and Reports
 
-`streamdb-perf-baseline.json` persists all four measured latencies, both overhead
-deltas, workload parameters and six explicit upper targets. Latency targets allow
-25% growth; delta targets allow 10 percentage points above the nonnegative
-baseline overhead. The independent delta targets catch encryption-only regression
-even when neither raw profile reaches its latency limit. Each comparison reports
-the target and remaining headroom, in ns or percentage points.
+`streamdb-perf-baseline.json` is `{"entries": [...]}`, one reviewed entry per
+host class. Each entry persists the full measurement (host class, workload
+parameters, all four latencies and both overhead deltas) and six explicit upper
+targets. The comparator uses only the entry whose `measurement.host_class`
+equals the report's `host_class` exactly; duplicate classes are rejected.
+Latency targets allow 25% growth; delta targets allow 10 percentage points above
+the nonnegative baseline overhead, per class. The independent delta targets
+catch encryption-only regression even when neither raw profile reaches its
+latency limit. Each comparison prints the host class, then each target and
+remaining headroom, in ns or percentage points.
+
+An **unknown host class fails closed**: exit 3, naming the class and the
+`--update-baseline` command; it never passes and never borrows another class's
+limits. Calibrating a new class is an explicit, reviewed act.
 
 Each run preserves JSON in `target/streamdb-perf/report.*.json` (or under
 `CARGO_TARGET_DIR`) even on a regression. Normal checks never rewrite the baseline
-and fail closed on missing/invalid metrics, inconsistent deltas, duplicate JSON
-keys, nonfinite values, or different workload parameters. Exit 1 means regression;
-comparator exit 2 means malformed input. Tests/build failures also propagate.
+and fail closed on missing/invalid metrics or host-class fields, inconsistent
+deltas, duplicate JSON keys, nonfinite values, or different workload parameters
+in any entry. Exit 1 means regression; comparator exit 2 means malformed input;
+exit 3 means unknown host class. Tests/build failures also propagate.
 
-To intentionally establish a new reference, run
-`scripts/streamdb-perf-benchmark.sh --update-baseline`, inspect the resulting
-tracked diff and then run the default comparison again. Updating is explicit
-acceptance, not proof against the old targets. Keep hardware/compiler/build flags
-comparable for recurring runs; a shared runner can still cause timing noise.
-Do not automatically ratchet a failing baseline upward. The initial reference was
-measured in release mode on x86_64 Linux with rustc 1.98.1 and the workspace's locked dependencies;
-these are local regression budgets, not universal hardware-independent SLAs.
+To intentionally establish or refresh the reference for the CURRENT host class,
+run `scripts/streamdb-perf-benchmark.sh --update-baseline` on that class, inspect
+the tracked diff and then run the default comparison again. The update adds or
+replaces only that class's entry; every other entry stays byte-identical (the
+file is always written in canonical `json.dumps(indent=2)` form, and an update
+refuses an invalid or non-canonical existing file instead of rewriting it).
+Updating is explicit acceptance, not proof against the old targets. Do not
+automatically ratchet a failing class's baseline upward, and never loosen an
+existing class's limits to turn a run green. A shared runner can still cause
+timing noise. These are local regression budgets per CPU class, not universal
+hardware-independent SLAs.
+
+Calibrated classes: `x86_64 | Intel(R) Xeon(R) CPU E5-2670 0 @ 2.60GHz | isa
++aes,pclmulqdq -avx2,sha_ni,avx512f` (k8s node home-one, rustc 1.100.1, the
+median-`public_op_ns` report of three full-harness runs). The original v1
+reference ("x86_64 Linux, rustc 1.98.1") recorded no CPU model or ISA flags, so
+it could not be honestly attributed to a class and was dropped rather than
+given an invented identity.

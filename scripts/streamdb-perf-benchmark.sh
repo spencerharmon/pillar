@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Fixed, reproducible workload. Baseline updates are explicit and reviewable.
+# Fixed, reproducible workload. Baseline entries are per host (CPU) class; updates
+# are explicit, reviewable and touch only the current class. Unknown class: exit 3.
 set -euo pipefail
 root="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
 update=()
